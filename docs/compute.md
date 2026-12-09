@@ -1,0 +1,244 @@
+# Remote GPU compute
+
+Model-weight-bound work runs its heavy step on a remote GPU, not the local kernel. There are two paths.
+
+> **Where this fits.** `host.compute` is the **ComputeProvider** surface (jobs:
+> stage → run → harvest). It is one of several platform-integration kinds —
+> ComputeProvider, ModelEndpointProvider, LabProvider, Worker Runtime, and
+> Transport — whose boundaries and implementation status are defined in
+> [`docs/package-architecture.md`](package-architecture.md). Only the compute
+> providers below (`byoc:*`, `ssh:*`) are implemented today (model endpoints
+> are partial: the registry exists, the scoped inference kernel is not yet
+> wired); Kubernetes/lab providers are **future** and must not be assumed
+> available. The bundled Modal provider (`byoc:modal`, below) exists but has
+> **not been exercised against the live Modal service**: it was written from
+> Modal's public SDK reference and is tested offline against a stand-in.
+> `host.compute` has no `slurm:` provider either; Slurm batch
+> scheduling exists separately, through Team Server orchestration and
+> `codenovo cluster submit|list|cancel|logs|profiles`
+> ([Team Server](team-server.md)).
+
+## 1 · `host.compute` — general BYOC / SSH job dispatcher
+
+A job is dispatched non-blocking (`create → submit_job → poll result()`): the daemon stages inputs, runs the job on the remote provider, and harvests `out.tar.gz` back into the workspace under `hpc/<job_id>/`. `result()` is what drives that forward — it probes the remote and harvests once the work is terminal; there is no background poller, so a job nobody polls is never harvested. The harvest is bounded — the archive is rejected outright on path traversal, absolute paths, symlink/hardlink or device members, or a decompression bomb, because remote bytes are untrusted input even on the happy path. Two provider families are built in:
+
+- **`ssh:<alias>`** — run jobs over an SSH connection to a machine you already have ([`skills/remote-compute-ssh`](../skills/remote-compute-ssh)).
+- **`byoc:<id>`** — a bring-your-own-compute provider discovered from `skills/remote-compute-<id>/` (`provider.json` + `provider.py`).
+
+The bundled **NVIDIA NIM** provider ([`skills/remote-compute-nvidia`](../skills/remote-compute-nvidia)) uses only the `docker` CLI (no SDK):
+
+| form | needs | where the job runs |
+|---|---|---|
+| `self_hosted` | Docker + NVIDIA Container Toolkit + `NGC_API_KEY` | an `nvcr.io` NIM container on a local GPU (`--gpus all`) |
+| `hosted` | Docker + an `nvapi-…` `NVIDIA_API_KEY` | the managed `integrate.api.nvidia.com` gateway (no local GPU) |
+
+```python
+c   = host.compute.create("byoc:nvidia", provider_params={"nvidia": {"mode": "hosted"}})
+job = c.submit_job(intent="run esmfold2 on 1 seq", command="python run_esmfold.py ./seq.fasta",
+                   inputs=[{"src": "seq.fasta"}], outputs=["*.pdb"], timeout_seconds=3600)
+result = job.result()   # one non-blocking poll — call it again from a later cell
+                        # until result['status'] is terminal
+```
+
+The bundled **Modal** provider ([`skills/remote-compute-modal`](../skills/remote-compute-modal)) runs each handle in a Modal Sandbox on your own Modal account, with or without a GPU. It needs two things, both yours to set up: the `modal` Python package in the interpreter the daemon runs (for a source install, `uv pip install modal` in its environment; a later `uv sync` removes it again, because the lockfile does not list it), and a Modal token pair, `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`, saved in **Settings → Compute** or set in the daemon's environment. Missing either is a structured `provider_degraded` or `unauthorized` failure before any sandbox exists. The token reaches the helper over its stdin channel and goes straight to `modal.Client.from_credentials`; it is never placed in an environment variable, and `provider.py` is the only file that imports the SDK, after both scrubs.
+
+```python
+c   = host.compute.create("byoc:modal", provider_params={"modal": {"gpu": "A10G", "timeout": 7200}})
+job = c.submit_job(intent="score variants on a Modal A10G", command="bash run.sh",
+                   inputs=[{"src": "run.sh"}, {"src": "variants.csv"}], outputs=["out/*.csv"],
+                   timeout_seconds=3600)
+```
+
+`provider_params["modal"]` accepts `timeout` (the sandbox lifetime, at most 86400 s), `gpu`, `cpu`, `memory` (MiB), `image` (a registry image with `bash` and `tar`) and `add_python`; any other key is refused. Modal ends a sandbox when its lifetime runs out, so declare `timeout`: the host then arms the job watchdog from it (see below). With none declared the sandbox lives 3600 s and the watchdog stays unarmed. The default image is Debian slim with Python 3.11. Ownership rides the sandbox's tags, with the install-id tag merged last. **This provider has not been run against the live Modal service.** The SDK calls it relies on are listed at the top of its `provider.py`; the offline tests ([`tests/test_compute_modal.py`](../tests/test_compute_modal.py)) drive it, and one job through the real helper entrypoint, against a stand-in `modal` package that implements only those calls. Two behaviours could not be checked offline: that a process an `exec` starts in the background (the job wrapper, under `setsid`) outlives the `exec` session, and which hosts besides `api.modal.com` the SDK's exec streams use.
+
+### Optional resource admission
+
+Callers that configure a durable resource-admission controller on the session
+may attach a provider-neutral request to the SDK call. The model-facing
+`compute_submit` tool does not offer it, because no production dispatcher
+wires a controller:
+
+```python
+job = c.submit_job(
+    intent="run esmfold2 on 1 seq",
+    command="python run_esmfold.py ./seq.fasta",
+    resource_request={
+        "cpu_cores": 4,
+        "gpu_count": 1,
+        "gpu_memory_gb": 40,
+        "max_wall_time_ms": 1_800_000,
+        "priority": "normal",
+        "budget_group": "protein-folding",
+    },
+)
+```
+
+The request is optional and ordinary compute calls keep their existing
+behavior when no controller is configured. With a controller, the manager
+claims the durable compute row first, reserves capacity before calling the
+provider, and binds the provider receipt before reporting `running`. A request
+that is waiting for capacity (`resource_admission_waiting`), or whose admission
+fails (`resource_admission_error`), is refused before the provider is called;
+its staging row is dropped, so a retry with the same idempotency key is not
+refused as a duplicate. Definite provider rejection releases an unstarted
+reservation. Terminal result, cancellation, and confirmed close finish a
+started reservation. Provider outcomes that are indeterminate retain the
+reservation until the job resolves, so a restart or later reconciliation
+cannot oversubscribe the declared capacity; a reservation that never bound a
+receipt is then released, as restart reconciliation does.
+
+`max_wall_time_ms` is recorded as part of the admission contract. The remote
+deadline is still enforced by the existing `timeout_seconds` job option; the
+admission layer does not infer provider cost or GPU time from wall-clock
+duration. Durable admissions are restored from the Store and reconciled with
+terminal compute rows when a manager starts.
+
+The daemon forwards **only** the keys a provider declares in its `provider.json` `secret_env` into the job (over the helper's stdin) — never your whole environment. The helper process itself is exec'd with an exact allowlist of the daemon's environment (`PATH`, `HOME`, locale and time zone, temporary directories, the TLS trust-store and proxy variables, the docker CLI's `DOCKER_*` settings including content trust but not its signing passphrases, podman's `CONTAINER_HOST`, and the session-bus, display, gpg and WSL interop variables its credential helpers use). So no credential a provider declares in `secret_env` is ever in it, and no other variable you set reaches it either. The proxy variables, `CONTAINER_HOST` and `DOCKER_CONTENT_TRUST_SERVER` are passed whole, userinfo included: with a user name and password in one of those URLs, they are in the helper's environment and in that of every program it starts, because the proxy, the podman service or the notary has no other channel to its credential. [`docs/security.md`](security.md#byoc-provider-import-time-secret-scrubbing) lists the names and says where a custom provider's other settings belong.
+
+`outputs` is a promise, not a hint: a pattern that matches nothing when the
+harvest is reconciled makes the job `failed` even if it exited 0. Every harvest
+records `{path, size, sha256}` per file plus a digest over the set, which is
+also what makes a transfer truncated at rc==0 visible. A path alone is not
+evidence — a harvested file that could not be read carries no hash, is never
+counted as discharging the pattern that named it, and comes back in
+`unverified_files`.
+
+Both transports harvest the same way. On `ssh:*` the job's work directory is
+staged into one archive on the host and pulled back through the same
+hostile-input-safe extractor the `byoc:*` archive goes through; files over
+~100 MB, and any output declared `{glob, residency:'remote'}`, stay on the
+cluster and come back named in `left_on_remote_files` with a URI the next job
+can chain from.
+
+On `byoc:*`, `provider_params[<id>]["timeout"]` is the **container's**
+lifetime, which is a different clock from the job's. The host stamps when the
+sandbox was created and sends the resulting absolute deadline with each
+submit, so the wrapper's watchdog stops the job with a harvest margin to spare
+rather than letting the container be reclaimed mid-run and take the outputs
+with it. A reused warm container therefore inherits the time it has already
+spent — the second job into a one-hour sandbox created forty minutes ago gets
+twenty minutes, not another hour. Declare no lifetime and the watchdog stays
+unarmed, because a guessed deadline would kill jobs early.
+
+`timeout_seconds` is enforced on the remote, by wrapping the job body in
+`timeout(1)` (or `gtimeout`). A host with neither refuses the submit rather
+than running an unbounded job while you believe a limit applies. On expiry the
+job reports `timed_out` with exit code 124. On the `ssh:*` path the job also
+runs under job control, so it owns a process group and `cancel` signals the
+whole tree — `run.sh` and everything it started — then escalates to SIGKILL
+and confirms the group is gone before reporting the cancellation.
+
+### Job states
+
+Terminal states are mutually exclusive and never optimistic:
+
+| state | meaning |
+|---|---|
+| `succeeded` | the exit code was read and was 0, **and** every declared output was harvested and hashed |
+| `failed` | the exit code was read and was non-zero, or it was 0 but the outputs could not be accounted for — `termination_reason` says which |
+| `timed_out` | a deadline or per-job timeout sentinel fired |
+| `cancelled` | a cancel was delivered and confirmed, or the handle was closed over live work (`termination_reason: handle_closed`) |
+| `unknown` | **the outcome could not be established** |
+
+`succeeded` is the only state that requires evidence on both halves. A job that
+exits 0 while a pattern it declared in `outputs` matched nothing is `failed`
+with `termination_reason: outputs_unverified` — the promise is part of the
+contract, not a hint. Every harvest records a manifest of `{path, size,
+sha256}` plus one digest over the whole set, which is also the only way to see
+a transfer that stopped halfway while its exit code stayed 0.
+
+`incomplete` and `done` were earlier spellings. Migration 2 renamed `done` to
+`succeeded` and folded `incomplete` into `failed` with the reason above.
+
+`unknown` is not a synonym for failure — the job may well have succeeded. It means there is no evidence either way (the host was unreachable, the remote process was killed without writing an exit code, a helper blew its deadline, or a `.phase` marker was unparseable). Reconcile it against the remote before re-submitting; a blind retry may duplicate work that already completed. Nothing resolves `unknown` to success by default.
+
+### Durability
+
+A remote job outlives the daemon — an `ssh:*` job keeps running under `nohup`, a
+`byoc:*` sandbox keeps billing — so jobs are recorded in SQLite, not in process
+memory. Each job's row is written **before** the submit is attempted; a row
+written only on success would be missing for exactly the case that matters, when
+the provider took the work and the response never came back. On acknowledgement
+the provider's receipt (remote pid / sandbox id) is stored: evidence the job
+exists out there, independent of anything this process chose to believe. Every
+transition appends to a sequenced `compute_job_events` stream — a status says
+where a job is, the stream says how it got there, which is what tells "never
+submitted" from "submitted, response lost".
+
+A restart rehydrates whatever was still live, so a recovered job can still be
+polled, harvested, and cancelled, and still occupies its concurrency slot rather
+than letting the session oversubscribe a provider that is still busy.
+
+`host.compute.reconcile()` reports what came back:
+
+```python
+host.compute.reconcile()
+# {'recovered': [{'job_id': 'job-…', 'provider': 'ssh:lab',
+#                 'status': 'running', 'receipt': '31337', 'hint': …}], 'count': 1}
+host.compute.job_history('job-…')   # the sequenced event stream
+```
+
+**Nothing is resubmitted automatically.** A job in `submitted` may or may not be
+running remotely, and guessing wrong costs either a duplicate charge or a lost
+result — so reconcile surfaces the job with its receipt and lets a poll resolve
+it. Pass `idempotency_key` to `submit_job` to make a retry of the same logical
+work safe: a second submit under a key that already has a job is refused with
+`duplicate_request` rather than becoming a second remote job, and the key
+survives a restart, which is precisely when a client retries.
+
+BYOC sandboxes carry an owner tag, the install id, and the helper refuses to
+poll, cancel or reuse a sandbox whose tag is not this install's. The id is kept
+in `<data dir>/install-id`. Earlier builds kept it at
+`~/.codenovo/install-id` whatever `CODENOVO_DATA_DIR` said. An id found there is
+copied into the data dir on first use, so sandboxes it already tagged stay
+reachable, and the old file is left in place. `CODENOVO_INSTALL_ID` overrides
+both.
+
+Concurrent publishers coordinate through `<data dir>/.install-id.lock` and
+re-read the stored id before publishing. This also covers repairing an empty
+or undecodable file and filesystems without hard links. The lock file stays
+in place; the OS releases its lock when the process exits. A read-permission
+or other I/O error does not authorize replacing an existing id. If the id
+cannot be read or persisted, the manager retains the historical in-memory
+fallback, which cannot guarantee ownership across restarts; restore access to
+the data dir or set `CODENOVO_INSTALL_ID` to a stable value before using BYOC.
+
+### Confinement status (Prototype)
+
+`codenovo_compute_provider` ships a confinement probe and an `expect_confined` mode, and the host now supplies the boundary that probe looks for: [`security/byoc_confinement.py`](../codenovo/security/byoc_confinement.py) builds a Seatbelt profile on macOS and a bubblewrap invocation on Linux, and [`compute/manager.py`](../codenovo/compute/manager.py) wraps the helper in it. The two travel together — whenever the host wraps, it also passes `expect_confined=1` and the anchor the probe compares against (`CODENOVO_HOST_HOME_DEV`, the real home's device id; the netns anchor this replaces is now only a fallback for a host a release behind). The host synthesizes that anchor after its environment allowlist is applied, and only for the wrapped spawn; every spawn otherwise gets the same allowlisted environment, so the degraded `auto` paths are no wider than the confined one. Still do not read "the helper ran" as "the helper was confined" — read `confinement_status()`, which answers from the same self-test every other surface uses.
+
+The boundary is the **filesystem** one: `$HOME` is replaced, writes are confined to the job's stage directory, and on macOS the keychain services are denied as well, since `security find-generic-password` asks securityd rather than reading a file. **Network isolation is a separate capability and is not enabled** (`network_isolated: false`): a helper whose job is calling a provider's REST API cannot live in an empty netns without a host egress proxy. `host.compute` remains **Prototype** — but for the reason in [`docs/v02-decisions.md`](v02-decisions.md), that no specific cloud GPU provider has been named production-grade, not because the boundary is unbuilt.
+
+`CODENOVO_COMPUTE_CONFINEMENT` mirrors `CODENOVO_KERNEL_SANDBOX`'s vocabulary:
+
+- `auto` (default) — wrap the helper wherever a boundary can be established; where none can, run unconfined and report that degradation rather than implying a boundary.
+- `enforce` — refuse `byoc:*` ops on a host that cannot establish a verified boundary (no `bwrap`/`sandbox-exec`, a failing self-test, or an unsupported platform), and refuse on every op rather than only at submit. Fail closed rather than pretend.
+- `off` — skip the wrapping entirely, by explicit configuration. This is **no longer the same as `auto`**: `auto` confines wherever it can.
+
+The confined helper that stages, runs, and harvests each job is the **worker runtime** package [`codenovo_compute_provider`](../codenovo_compute_provider) — shared by every `byoc:*` provider. Despite its name it is a worker runtime, not a provider registry; it is kept under that legacy name for import compatibility (see [`docs/package-architecture.md`](package-architecture.md)). Its import-time secret-scrubbing guarantees are documented in [`docs/security.md`](security.md).
+
+## 2 · `host.fold` / `host.score_mutations` — purpose-built science services over SSH
+
+- **`host.fold(seq)`** invokes the registered folding service over SSH (the in-repo reference runner is [`scripts/fold_remote.sh`](../scripts/fold_remote.sh)). A successful response contains a validated PDB structure and per-residue pLDDT; method, model and hardware metadata come from the actual response or registry, and remain null when absent.
+- **`host.score_mutations(...)`** invokes the registered mutation-scoring service. Both existing CSV contracts (`mutation,score` and `position,wt,mut,mutation,esm_score`) retain their original names and bytes.
+
+Both calls accept only the 20 canonical ASCII amino-acid letters, normalizing case and whitespace. Empty inputs, FASTA headers and unsupported residues (including X/U/O) fail before SSH; errors identify the normalized 1-based position without echoing the sequence. Folding retains the 1200-residue cap and scoring the 1024-residue cap. GPU indices are nonnegative integers, bounded by a positive registered device count; zero registered devices means the count is unknown. Cycles/steps are positive integers. Position lists, tuples and comma-separated integer strings use 1-based in-sequence indices; booleans, fractions, empty items and nonfinite values are rejected.
+
+Zero SSH exit status is required even when all output markers are present. JSON objects, strict base64/UTF-8, finite coordinates/scores, sequence/modelled-residue counts, mutation identities and CSV column agreement are validated before success provenance is recorded. Invalid or incomplete payloads return the single-key Host error contract, raised as `RuntimeError` in Python Cells. Every requested position must appear in at least one CSV row; no fixed candidate count per position is assumed. Optional `top5` entries must match those validated rows. Because the service does not declare an aggregate statistic rule, the top-level `mean_score` is null; `summary.mean_score` is null when provided and remains omitted when absent. These structural checks do not establish prediction accuracy; failures never automatically rerun the remote job.
+
+Both are governed by a strict **no-fabrication policy** — when no host is configured they *refuse and error* rather than invent a structure or scores — and each result records a reproducibility-provenance snapshot into its artifact.
+
+### Auto-provisioning
+
+You don't have to hand-configure model services. Register an SSH GPU host in **Settings → Compute**; when a GPU/protein task needs a service that isn't set up yet, the agent calls the built-in **`REMOTE_GPU_PROVISIONER`** specialist, which SSHes in, installs the real wrappers, **verifies** them, and only then **registers** the capability (no fake registration — registration only succeeds after the remote service is confirmed). Inspect the registry with `host.remote_gpu_status()`. Prefer **project-scoped** permission rules for remote work (e.g. `ssh my-gpu-host *`).
+
+### Config
+
+| env var | for |
+|---|---|
+| `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET` | Modal (`byoc:modal`). Saved the same way in **Settings → Compute**; a value in the daemon's environment wins. There is no connection test: Modal's API is not a single authenticated HTTP read. |
+| `NVIDIA_API_KEY` / `NGC_API_KEY` | NVIDIA NIM (`hosted` / `self_hosted`). Either can instead be saved in **Settings → Compute**, through the credentials broker (keychain or environment injection, never returned to the browser), with a connection test; a value in the daemon's environment wins over a saved one. The test reads NVIDIA's public model list without the key, then sends the key on a one-token chat request, which the service refuses with 403 when it does not know the key (a valid key spends one token). It used to judge the key on the model list, which NVIDIA serves to anyone, so every string read as connected; a made-up key is now refused by the live service. The offline suite injects the transport and never calls out. |
+| `CODENOVO_FOLD_SSH` · `CODENOVO_FOLD_SCRIPT` · `CODENOVO_FOLD_JOBS_DIR` | `host.fold` over SSH |
+| `CODENOVO_ESM_JOBS_DIR` | `host.score_mutations` scratch dir |
+
+SSH auth stays in your `~/.ssh/config` / ssh-agent — the registry stores no secrets.

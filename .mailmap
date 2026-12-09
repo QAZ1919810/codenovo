@@ -1,0 +1,7 @@
+# 把在本机 git 身份下产生的提交，归并到贡献者规范的 GitHub 身份，
+# 使 Contributors 图、`git shortlog -sne` 与 contrib.rocks 能把它们算到同一个账号。
+#
+# 脱敏处理：原有条目包含具体贡献者的个人邮箱与本机主机名（可反推出姓名与设备），
+# 已整条移除。如需恢复，见项目目录外一层的 _backup_before_desensitize/。
+#
+# 格式：Proper Name <canonical@email> <commit@email>

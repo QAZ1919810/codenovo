@@ -1,0 +1,38 @@
+# GitHub「Cite this repository」按钮读取的引用元数据。
+#
+# 本文件已完成作者匿名化：原始论文署名、arXiv 标识与 DOI 均已移除，
+# 只保留项目自身的软件元数据，用于课程教学场景。
+# 原始文件备份在本目录外一层的 _backup_before_desensitize/ 下。
+#
+# 维护约定：下列字段必须与 pyproject.toml 保持同步，
+# tests/test_citation_metadata.py 会逐项校验：
+#   abstract  <-> [project] description
+#   keywords  <-> [project] keywords
+#   license   <-> [project] license
+#   repository-code / url <-> [project.urls] Source
+#
+# 这里刻意不写 version 与 date-released：本文件不参与发版号更新，
+# 过期的版本号比没有更糟。
+cff-version: 1.2.0
+message: >-
+  如果你在研究中使用了 Codenovo，请引用本项目。
+type: software
+title: Codenovo
+abstract: >-
+  A pure-stdlib hybrid Code-as-Action scientific research agent.
+authors:
+  - name: Codenovo Community
+repository-code: "https://github.com/Codenovo-Community/Codenovo"
+url: "https://github.com/Codenovo-Community/Codenovo"
+license: MIT
+keywords:
+  - agent
+  - scientific-computing
+  - code-as-action
+  - llm
+preferred-citation:
+  type: generic
+  title: "Codenovo: Code as Action, Science as Sessions"
+  authors:
+    - name: Codenovo Community
+  year: 2026

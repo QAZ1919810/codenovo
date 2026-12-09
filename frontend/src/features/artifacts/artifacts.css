@@ -1,0 +1,528 @@
+/* F-17 Files dock chrome (M-03 search / filter / pagination). Frozen
+   contract classes (.art, .files-grid, .files-empty, #results-list) stay
+   named as in the legacy shell; F-21 owns global tokens. */
+
+/* Search on its own row, then the type filter beside the origin switch —
+   the design system's hairline fields and segmented control. */
+.files-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 0 0 14px;
+}
+
+.files-search,
+.files-filter-type {
+  min-width: 0;
+  height: 40px;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 15px;
+  padding: 0 14px;
+  border: 1px solid var(--border, #e6dfd8);
+  background: var(--bg, #faf9f5);
+  color: inherit;
+  border-radius: var(--radius, 8px);
+}
+
+.files-search {
+  grid-column: 1 / -1;
+  padding-left: 40px;
+  background: var(--bg, #faf9f5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236c6a64' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px 50%;
+}
+
+.files-search::placeholder,
+.files-filter-type::placeholder {
+  color: var(--text-400, #6c6a64);
+}
+
+.files-search:focus,
+.files-filter-type:focus {
+  outline: none;
+  border-color: var(--accent-fill, #cc785c);
+  box-shadow: var(--focus-ring);
+}
+
+.files-origin {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border, #e6dfd8);
+  border-radius: var(--radius, 8px);
+}
+
+.files-origin .seg-btn {
+  height: 34px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-400, #6c6a64);
+  cursor: pointer;
+}
+
+.files-origin .seg-btn.active {
+  background: var(--bg-200, #efe9de);
+  color: var(--text-000, #141413);
+}
+
+.files-load-more {
+  margin: 8px 0 16px;
+}
+
+.viewer-answer-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.files-version-error {
+  margin: 8px 0;
+  padding: 10px 14px;
+  border: 0;
+  background: var(--warn-bg, #f7ecd2);
+  color: var(--warn-text, #8a5b08);
+  border-radius: var(--radius, 8px);
+}
+
+/* A failed session read spans the grid, above any confirmed cards. */
+.files-read-error {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.files-index-note {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-400, #6c6a64);
+}
+
+#dock-files .editor-drafts {
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: 14px;
+  color: var(--text-200, #3d3d3a);
+}
+
+#dock-files .editor-drafts summary {
+  font-weight: 500;
+}
+
+/* Editor recovery actions remain visible without stealing text-area height. */
+.edit-status { padding: 8px 16px; color: var(--ink); font-size: 12px; }
+.edit-recovery { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 8px; }
+.edit-acts { flex-wrap: wrap; }
+.editor-drafts { padding: 8px 16px; }
+.editor-drafts summary { cursor: pointer; }
+.editor-draft { border-top: 1px solid var(--line-soft, var(--border)); padding: 10px 0; }
+.editor-draft p { overflow-wrap: anywhere; }
+.editor-draft textarea { display: block; width: 100%; min-height: 80px; box-sizing: border-box; }
+
+
+/* Read-only notebook preview (A3). No interactive chrome: the file's saved
+   outputs are displayed, nothing here executes or fetches. */
+.notebook-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 16px;
+}
+.notebook-readonly {
+  border-left: 3px solid var(--border, #e6dfd8);
+  padding-left: 10px;
+  color: var(--text-400, #6c6a64);
+}
+.notebook-meta {
+  font-size: 12px;
+  color: var(--text-400, #6c6a64);
+}
+.notebook-cell {
+  border: 1px solid var(--border, #e6dfd8);
+  border-radius: var(--radius, 8px);
+  padding: 10px 12px;
+  background: var(--bg-000, #faf9f5);
+}
+.notebook-cell-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--text-400, #6c6a64);
+}
+.notebook-cell-index {
+  font-weight: 600;
+}
+.notebook-cell-type {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.notebook-output {
+  margin-top: 8px;
+}
+.notebook-output-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-400, #6c6a64);
+}
+.notebook-png {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius, 8px);
+}
+
+/* ART-2: TeX in Markdown Artifacts. The source stays visible (monospace)
+   until KaTeX's lazy chunk replaces it, and when a formula cannot render. */
+.renderer-markdown .md-math:not(.md-math-done) {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 0.92em;
+  white-space: pre-wrap;
+}
+.renderer-markdown .md-math-block {
+  display: block;
+  margin: 12px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.renderer-markdown .md-math-block.md-math-done {
+  text-align: center;
+}
+.renderer-markdown .katex-display {
+  margin: 0.6em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.renderer-markdown .md-relimg-missing {
+  color: var(--text-400, #6c6a64);
+  font-size: 0.92em;
+}
+
+/* ART-3: the default table viewer's filter, column toggle and sortable
+   headers. Sorting happens on the rows already read; no server flag. */
+.sheet-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+.sheet-filter {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 420px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: var(--bg-000, #faf9f5);
+  border: 1px solid var(--border, #e6dfd8);
+  border-radius: var(--radius, 8px);
+}
+.sheet-status {
+  font-size: 12px;
+  color: var(--text-400, #6c6a64);
+}
+.sheet-hold {
+  overflow-x: auto;
+}
+table.sheet th[tabindex] {
+  cursor: pointer;
+  user-select: none;
+}
+table.sheet th[data-sort="asc"]::after {
+  content: " \25B2";
+  font-size: 0.75em;
+  color: var(--text-400, #6c6a64);
+}
+table.sheet th[data-sort="desc"]::after {
+  content: " \25BC";
+  font-size: 0.75em;
+  color: var(--text-400, #6c6a64);
+}
+
+/* UP-4: a preview or tile decoded as something other than UTF-8 says so. */
+.renderer-encoding {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--text-300, #55534e);
+  background: var(--bg-100, #f5f0e8);
+  border-radius: var(--radius, 8px);
+}
+.thumb-encoding {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 4px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-300, #55534e);
+  background: var(--bg-200, #efe9de);
+  border-radius: 3px;
+}
+
+/* ART-11: a workbook's sheet tabs above its first rows, and the gzip tile. */
+.preview-sheets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 14px 0;
+}
+.preview-sheets-label {
+  margin-right: 4px;
+  font-size: 12px;
+  color: var(--text-400, #6c6a64);
+}
+.preview-sheet {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-300, #55534e);
+  background: transparent;
+  border: 1px solid var(--border, #e6dfd8);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.preview-sheet:hover {
+  color: var(--text-000, #141413);
+  background: var(--bg-200, #efe9de);
+}
+.preview-sheet.active {
+  color: var(--text-000, #141413);
+  background: var(--bg-200, #efe9de);
+  border-color: var(--text-400, #6c6a64);
+  cursor: default;
+}
+.thumb-compressed {
+  flex-direction: column;
+  gap: 4px;
+}
+.thumb-kind {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-300, #55534e);
+}
+
+/* ART-12: order, hidden files and the human type filter. */
+.files-toolbar-extra {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.files-sort {
+  height: 32px;
+  font: inherit;
+  font-size: 13px;
+  padding: 0 8px;
+  border: 1px solid var(--border, #e6dfd8);
+  background: var(--bg, #faf9f5);
+  color: inherit;
+  border-radius: var(--radius, 8px);
+}
+.files-show-hidden {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-300, #55534e);
+  cursor: pointer;
+}
+.files-show-hidden input {
+  margin: 0;
+}
+.art.art-hidden > :not(.a-hidden) {
+  opacity: 0.55;
+}
+.art .a-hidden {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.art .a-hidden-badge {
+  font-size: 11px;
+  color: var(--text-400, #6c6a64);
+}
+
+/* UP-5: the bound project folder, read-only, above the session's files. */
+.files-project-folder {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #e6dfd8);
+  border-radius: var(--radius, 8px);
+  background: var(--bg-100, #f5f0e8);
+}
+.files-project-folder summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.files-project-folder-title {
+  flex: none;
+  white-space: nowrap;
+}
+.files-project-folder-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--text-400, #6c6a64);
+}
+.files-project-folder-note {
+  margin: 6px 0;
+  font-size: 12px;
+  color: var(--text-400, #6c6a64);
+}
+.files-project-folder-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+.files-project-folder-entry {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--border, #e6dfd8);
+  border-radius: 999px;
+  background: var(--bg-000, #faf9f5);
+  color: inherit;
+  cursor: pointer;
+}
+
+/* SCI-27: the sequence viewer's numbered lines of 60 residues. The position
+   column is not selectable, so a copied selection is residues only. */
+.bio-sequence-lines {
+  overflow-x: auto;
+}
+
+.bio-seq-line {
+  display: flex;
+  white-space: nowrap;
+}
+
+.bio-seq-pos {
+  flex: none;
+  min-width: 6ch;
+  padding-right: 1.5ch;
+  text-align: right;
+  color: var(--text-400);
+  user-select: none;
+}
+
+/* M-62: a highlighted source file in the viewer. The chat's token colours
+   assume a dark code block; this preview is on the page background. */
+.renderer-code .tok-kw { color: #a626a4; }
+.renderer-code .tok-str { color: #3f833b; }
+.renderer-code .tok-com { color: #6f7079; font-style: italic; }
+.renderer-code .tok-num { color: #986801; }
+.renderer-code .tok-fn { color: #3d6fe0; }
+html[data-theme="dark"] .renderer-code .tok-kw { color: #c678dd; }
+html[data-theme="dark"] .renderer-code .tok-str { color: #98c379; }
+html[data-theme="dark"] .renderer-code .tok-com { color: #8b909a; }
+html[data-theme="dark"] .renderer-code .tok-num { color: #d19a66; }
+html[data-theme="dark"] .renderer-code .tok-fn { color: #61afef; }
+
+/* VIEW-3: a pinned viewer whose file has a newer version says so beside the pin. */
+.renderer-newer:empty {
+  display: none;
+}
+.renderer-newer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warn-text);
+}
+
+/* G-105: a delivered file's one-line description under its name. */
+.art .a-desc {
+  padding: 0 4px 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-300);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* H-91: a Markdown card shows its rendered opening, an HTML card its title and
+   text; neither takes a click (the card opens the file). */
+.thumb .md-thumb,
+.a-thumb .md-thumb,
+.thumb .html-thumb,
+.a-thumb .html-thumb {
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 8px 11px;
+  overflow: hidden;
+  text-align: left;
+  font-size: 9px;
+  line-height: 1.4;
+  color: var(--text-200, #3d3d3a);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent);
+  mask-image: linear-gradient(180deg, #000 62%, transparent);
+}
+.thumb .md-thumb :is(h1, h2, h3, h4, h5, h6),
+.a-thumb .md-thumb :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-000, #141413);
+}
+.thumb .md-thumb :is(p, ul, ol, table, blockquote, pre),
+.a-thumb .md-thumb :is(p, ul, ol, table, blockquote, pre) {
+  margin: 0 0 3px;
+}
+.thumb .md-thumb :is(ul, ol),
+.a-thumb .md-thumb :is(ul, ol) {
+  padding-left: 12px;
+}
+.thumb .md-thumb :is(pre, code),
+.a-thumb .md-thumb :is(pre, code) {
+  font-size: 8px;
+}
+.html-thumb-title {
+  margin-bottom: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-000, #141413);
+}
+.html-thumb-text {
+  white-space: pre-line;
+  color: var(--text-300, #55534e);
+}

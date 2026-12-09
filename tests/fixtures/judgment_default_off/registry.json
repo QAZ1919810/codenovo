@@ -1,0 +1,2386 @@
+[
+  {
+    "description": "List entries in one workspace directory only. For the Skill catalog, use list_skills.",
+    "name": "list_dir",
+    "parameters": {
+      "properties": {
+        "path": {
+          "description": "Directory to list, relative to the workspace (default '.').",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Read a UTF-8 text file from the workspace, optionally a line window.",
+    "name": "read_text_file",
+    "parameters": {
+      "properties": {
+        "limit": {
+          "description": "Maximum number of lines to return.",
+          "maximum": 10000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "0-based first line to return.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "File to read.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    }
+  },
+  {
+    "description": "Create or overwrite a workspace file with the given content.",
+    "name": "write_file",
+    "parameters": {
+      "properties": {
+        "content": {
+          "description": "Full file contents.",
+          "type": "string"
+        },
+        "path": {
+          "description": "File to write.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ]
+    }
+  },
+  {
+    "description": "Find workspace files by glob pattern, e.g. '**/*.csv'.",
+    "name": "glob_files",
+    "parameters": {
+      "properties": {
+        "path": {
+          "description": "Directory to glob under (default the workspace root).",
+          "minLength": 1,
+          "type": "string"
+        },
+        "pattern": {
+          "description": "Glob pattern.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "pattern"
+      ]
+    }
+  },
+  {
+    "description": "Regex-search the contents of workspace files.",
+    "name": "content_search",
+    "parameters": {
+      "properties": {
+        "include": {
+          "description": "Glob limiting which files are searched, e.g. '*.py'. Applied recursively, like the unfiltered search.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "path": {
+          "description": "Directory to search under (default the workspace root).",
+          "minLength": 1,
+          "type": "string"
+        },
+        "pattern": {
+          "description": "Regular expression.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "pattern"
+      ]
+    }
+  },
+  {
+    "description": "Replace an exact string in a workspace file (unique unless replace_all).",
+    "name": "edit_file",
+    "parameters": {
+      "properties": {
+        "new_string": {
+          "description": "Replacement text.",
+          "type": "string"
+        },
+        "old_string": {
+          "description": "Exact text to replace (must be unique unless replace_all).",
+          "minLength": 1,
+          "type": "string"
+        },
+        "path": {
+          "description": "File to edit.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "replace_all": {
+          "description": "Replace every occurrence instead of requiring uniqueness.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "old_string",
+        "new_string"
+      ]
+    }
+  },
+  {
+    "description": "List one directory inside this session's attached local project folder. Paths are project-relative; source files are read-only.",
+    "name": "project_list_dir",
+    "parameters": {
+      "properties": {
+        "path": {
+          "description": "Directory to list, relative to the workspace (default '.').",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Read a UTF-8 file or bounded line window inside the attached project folder, using a project-relative path. Import binary/data files with project_import_file before analysis.",
+    "name": "project_read_file",
+    "parameters": {
+      "properties": {
+        "limit": {
+          "description": "Maximum number of lines to return.",
+          "maximum": 10000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "0-based first line to return.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "File to read.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    }
+  },
+  {
+    "description": "Recursively find files in the attached project folder by glob, e.g. '**/*.csv'. Paths are relative to that folder.",
+    "name": "project_glob",
+    "parameters": {
+      "properties": {
+        "path": {
+          "description": "Directory to glob under (default the workspace root).",
+          "minLength": 1,
+          "type": "string"
+        },
+        "pattern": {
+          "description": "Glob pattern.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "pattern"
+      ]
+    }
+  },
+  {
+    "description": "Search UTF-8 contents recursively inside the attached project folder. Uses a regular expression and optional filename glob.",
+    "name": "project_grep",
+    "parameters": {
+      "properties": {
+        "include": {
+          "description": "Glob limiting which files are searched, e.g. '*.py'. Applied recursively, like the unfiltered search.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "path": {
+          "description": "Directory to search under (default the workspace root).",
+          "minLength": 1,
+          "type": "string"
+        },
+        "pattern": {
+          "description": "Regular expression.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "pattern"
+      ]
+    }
+  },
+  {
+    "description": "Copy one file from the attached project folder into this session for Python/R analysis, preserving source bytes and recording SHA-256 provenance. source_path is project-relative; path defaults to project-inputs/<source_path>. Never changes the source.",
+    "name": "project_import_file",
+    "parameters": {
+      "properties": {
+        "max_bytes": {
+          "description": "Copy budget in bytes; defaults to 256 MiB, maximum 1 GiB.",
+          "maximum": 1073741824,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "path": {
+          "description": "Destination relative to the session workspace.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_path": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_path"
+      ]
+    }
+  },
+  {
+    "description": "List the prebuilt runtime environments (optionally check package coverage).",
+    "name": "env_list",
+    "parameters": {
+      "properties": {
+        "packages": {
+          "description": "Package names to check per-environment coverage for.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Queue a switch of the kernel to a named prebuilt environment.",
+    "name": "env_use",
+    "parameters": {
+      "properties": {
+        "name": {
+          "description": "Prebuilt environment to switch to.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "description": "Optional: one sentence on why this step needs that environment. Shown to the user when the switch asks for approval.",
+          "maxLength": 300,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "description": "Install extra packages into the environment the kernel runs in. Needs the user's approval; never changes the version of an installed package.",
+    "name": "env_create",
+    "parameters": {
+      "properties": {
+        "name": {
+          "description": "Optional environment label.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "packages": {
+          "description": "Package names to install.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        }
+      },
+      "required": [
+        "packages"
+      ]
+    }
+  },
+  {
+    "description": "Create a new environment for this task from an explicit list of conda-forge packages, in Codenovo's data folder, and switch the session's Python kernel to it from the next cell. Use it only when no environment env_list shows has what the task needs; the user approves every one, and the build can take minutes.",
+    "name": "env_create_task",
+    "parameters": {
+      "properties": {
+        "name": {
+          "description": "Short name for the task, e.g. 'ml-regression'; the environment is called task-<name>.",
+          "maxLength": 45,
+          "minLength": 1,
+          "type": "string"
+        },
+        "packages": {
+          "description": "conda-forge package names, optionally with a version ('scikit-learn>=1.5').",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "type": "array"
+        },
+        "python": {
+          "description": "Python version, e.g. '3.11' (default 3.11).",
+          "type": "string"
+        },
+        "reason": {
+          "description": "One sentence on why no existing environment will do; shown on the approval card.",
+          "maxLength": 300,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "packages"
+      ]
+    }
+  },
+  {
+    "description": "Live web search; uses Ollama when its cloud key is configured, then Doubao Search with an Agent Plan Key, otherwise built-in engines. Returns {title, url, snippet}.",
+    "name": "web_search",
+    "parameters": {
+      "properties": {
+        "num_results": {
+          "description": "Maximum results to return (default 8).",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "description": "Search query.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "timeout": {
+          "description": "Seconds to wait before giving up (default 20).",
+          "maximum": 120,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "query"
+      ]
+    }
+  },
+  {
+    "description": "Download a URL to a file in the workspace. Use for binary or archive content that web_fetch cannot represent as text.",
+    "name": "web_download",
+    "parameters": {
+      "properties": {
+        "max_bytes": {
+          "description": "Refuse a body larger than this (default 67108864).",
+          "type": "integer"
+        },
+        "path": {
+          "description": "Workspace-relative destination file.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "timeout": {
+          "description": "Seconds to wait before giving up (default 60).",
+          "type": "number"
+        },
+        "url": {
+          "description": "URL to download.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "user_agent": {
+          "description": "Override the User-Agent. Some scholarly APIs serve their polite pool only to callers that send a contactable one.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "path"
+      ]
+    }
+  },
+  {
+    "description": "Fetch a URL and return its content as markdown/text/html/json. A JSON answer shows its structure and first items; pass `fields` to get values.",
+    "name": "web_fetch",
+    "parameters": {
+      "properties": {
+        "fields": {
+          "description": "For a JSON answer: the field paths to return, e.g. [\"message.items[].DOI\", \"message.items[].title\"] ([] = every item of a list, [0] = one item). Without it a JSON answer shows only its structure and first items.",
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 30,
+          "minItems": 1,
+          "type": "array"
+        },
+        "format": {
+          "description": "One of markdown|text|html|json (default markdown).",
+          "enum": [
+            "markdown",
+            "text",
+            "html",
+            "json"
+          ],
+          "type": "string"
+        },
+        "max_chars": {
+          "description": "Truncate the returned content to this many characters.",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "method": {
+          "description": "HEAD asks only whether the resource exists, without downloading it.",
+          "enum": [
+            "GET",
+            "HEAD"
+          ],
+          "type": "string"
+        },
+        "offset": {
+          "description": "Start this many characters into the document, to read on from a truncated result's next_offset.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "timeout": {
+          "description": "Seconds to wait before giving up (default 30).",
+          "maximum": 120,
+          "minimum": 1,
+          "type": "number"
+        },
+        "url": {
+          "description": "URL to fetch.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "user_agent": {
+          "description": "Override the User-Agent. Some scholarly APIs serve their polite pool only to callers that send a contactable one.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    }
+  },
+  {
+    "description": "Check up to 100 DOIs in one call against their registration records (Crossref, then DataCite, then doi.org): per DOI whether it is registered, its title, year, journal and type, and whether it was retracted, corrected or has an expression of concern. When you check a reference someone cited, put it in `references` as {doi, title, first_author, year} instead of in `dois`, so a DOI whose record has another title, first author or year is reported as MISMATCH. Rows come back in order: `dois` first, then `references`.",
+    "name": "verify_dois",
+    "parameters": {
+      "properties": {
+        "dois": {
+          "description": "DOIs, bare or as doi.org links.",
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "references": {
+          "description": "Cited references to compare with each DOI's record: {doi, title, first_author, year}.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "doi": {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              "first_author": {
+                "maxLength": 300,
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              "year": {
+                "maximum": 2100,
+                "minimum": 1500,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "doi"
+            ],
+            "type": "object"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "timeout": {
+          "description": "Seconds per request (default 30).",
+          "maximum": 120,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Read up to 20 papers or pages in one call and get one row per document. `dois`: the open-access full text (Europe PMC, PMC, bioRxiv/medRxiv), else the abstract, with section headings. `urls`: each page through web_fetch. `find`: terms to count and quote in each text, to compare papers (e.g. which methods each used).",
+    "name": "web_fetch_many",
+    "parameters": {
+      "properties": {
+        "dois": {
+          "description": "Papers by DOI; the open-access text is found for you.",
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array"
+        },
+        "find": {
+          "description": "Terms to look for in every text: each row gets the count and a few short quotes per term.",
+          "items": {
+            "maxLength": 100,
+            "minLength": 2,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "type": "array"
+        },
+        "max_chars": {
+          "description": "With summary=false, text kept per document.",
+          "maximum": 400000,
+          "minimum": 200,
+          "type": "integer"
+        },
+        "summary": {
+          "description": "true (default): one row per document. false: also the text, up to max_chars each.",
+          "type": "boolean"
+        },
+        "timeout": {
+          "description": "Seconds per request (default 30).",
+          "maximum": 120,
+          "minimum": 1,
+          "type": "number"
+        },
+        "urls": {
+          "description": "Pages or API URLs, each read like web_fetch.",
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "List structured public scientific databases, query hints, and filters.",
+    "name": "science_list_dbs",
+    "parameters": {
+      "properties": {
+        "domain": {
+          "description": "Optional discipline filter (default all).",
+          "enum": [
+            "all",
+            "biology",
+            "chemistry",
+            "literature",
+            "ml",
+            "physics"
+          ],
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Search one supported scientific database and return normalized typed records.",
+    "name": "science_search",
+    "parameters": {
+      "properties": {
+        "cursor": {
+          "maxLength": 2000,
+          "type": "string"
+        },
+        "database": {
+          "enum": [
+            "zenodo",
+            "uniprot",
+            "pdb",
+            "ensembl",
+            "chembl",
+            "pubchem",
+            "arxiv",
+            "openalex",
+            "string",
+            "bindingdb",
+            "crossref",
+            "europepmc",
+            "biorxiv",
+            "medrxiv",
+            "geo",
+            "clinvar",
+            "pubmed",
+            "clinicaltrials"
+          ],
+          "type": "string"
+        },
+        "filters": {
+          "additionalProperties": false,
+          "properties": {
+            "affinity_type": {
+              "enum": [
+                "Ki",
+                "IC50",
+                "Kd",
+                "EC50"
+              ],
+              "type": "string"
+            },
+            "cutoff": {
+              "description": "BindingDB affinity cutoff in nM; must be strictly positive and finite (default 100).",
+              "minimum": 0,
+              "type": "number"
+            },
+            "network_type": {
+              "enum": [
+                "functional",
+                "physical"
+              ],
+              "type": "string"
+            },
+            "organism_id": {
+              "maxLength": 30,
+              "type": "string"
+            },
+            "required_score": {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "species": {
+              "maxLength": 80,
+              "type": "string"
+            },
+            "work_type": {
+              "maxLength": 50,
+              "type": "string"
+            },
+            "year_from": {
+              "maximum": 3000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "year_to": {
+              "maximum": 3000,
+              "minimum": 1000,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "limit": {
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        "timeout": {
+          "maximum": 120,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "database",
+        "query"
+      ]
+    }
+  },
+  {
+    "description": "Import one explicitly selected open Zenodo dataset file as an immutable Artifact before analysis. Supply its exact record ID, file key, declared size and checksum from science_search, a workspace path and byte budget. Refreshes the declaration and verifies the bytes. Web native actions only.",
+    "name": "science_import_dataset",
+    "parameters": {
+      "properties": {
+        "expected_checksum": {
+          "description": "Source-declared md5:<32 hex> or sha256:<64 hex>.",
+          "maxLength": 71,
+          "minLength": 36,
+          "type": "string"
+        },
+        "expected_size": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "file_key": {
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        },
+        "max_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "record_id": {
+          "maxLength": 20,
+          "minLength": 1,
+          "type": "string"
+        },
+        "timeout": {
+          "maximum": 120,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "record_id",
+        "file_key",
+        "expected_size",
+        "expected_checksum",
+        "path",
+        "max_bytes"
+      ]
+    }
+  },
+  {
+    "description": "Search hidden control-tool capability groups and activate matching tools for this session.",
+    "name": "search_capabilities",
+    "parameters": {
+      "properties": {
+        "query": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ]
+    }
+  },
+  {
+    "description": "Return an overview with the exact total count, curated Skill names, and one id/size summary per bundled collection. To enumerate a collection, call again with collection=<id> and offset=0; call load_skill for each returned name, then continue at every returned next_offset while that field is present. Do not use workspace file tools.",
+    "name": "list_skills",
+    "parameters": {
+      "properties": {
+        "collection": {
+          "description": "Enumerate this collection's Skill names instead.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Start index when paging a collection listing.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Find relevant Skills and load their full recipes on demand.",
+    "name": "search_skills",
+    "parameters": {
+      "properties": {
+        "limit": {
+          "description": "Maximum matching recipes to return (default 5).",
+          "maximum": 20,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "description": "Keywords describing the needed method or workflow.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ]
+    }
+  },
+  {
+    "description": "Load one Skill's complete SKILL.md guidance by name.",
+    "name": "load_skill",
+    "parameters": {
+      "properties": {
+        "name": {
+          "description": "Skill name from the available-skill catalog.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "description": "Read one file inside a Skill's directory by relative path (e.g. references/data_contracts.md, examples/config.yaml). Use this for the reference documents a loaded SKILL.md tells you to read; use load_skill for the SKILL.md recipe itself. Do not use workspace file tools — a Skill directory is not in the workspace.",
+    "name": "read_skill_file",
+    "parameters": {
+      "properties": {
+        "name": {
+          "description": "Skill name from the available-skill catalog.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "path": {
+          "description": "Path relative to the Skill directory. Defaults to SKILL.md; must stay inside the Skill directory.",
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "description": "Inspect the active version and safe manifest for one Skill scope.",
+    "name": "skill_status",
+    "parameters": {
+      "properties": {
+        "name": {
+          "description": "Exact declared Skill name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope": {
+          "description": "Personal library or the current project overlay.",
+          "enum": [
+            "personal",
+            "project"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "scope"
+      ]
+    }
+  },
+  {
+    "description": "List immutable versions and install/publish/rollback events.",
+    "name": "skill_history",
+    "parameters": {
+      "properties": {
+        "limit": {
+          "description": "Maximum lifecycle events to return (default 50).",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "name": {
+          "description": "Exact declared Skill name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope": {
+          "description": "Personal library or the current project overlay.",
+          "enum": [
+            "personal",
+            "project"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "scope"
+      ]
+    }
+  },
+  {
+    "description": "Roll back a writable personal/project Skill to a retained version. Bundled Skills are immutable.",
+    "name": "rollback_skill_version",
+    "parameters": {
+      "properties": {
+        "name": {
+          "description": "Exact declared Skill name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope": {
+          "description": "Personal library or the current project overlay.",
+          "enum": [
+            "personal",
+            "project"
+          ],
+          "type": "string"
+        },
+        "version_id": {
+          "description": "Exact version_id returned by skill_history.",
+          "maxLength": 71,
+          "minLength": 71,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "scope",
+        "version_id"
+      ]
+    }
+  },
+  {
+    "description": "Search the user's long-term memory (preferences, facts about their work, project conventions) for a topic, e.g. 'plot style' or 'survival analysis'. Use it at the start of a task whose conventions the user may have stated before, before asking them again. Returns at most 10 short entries from this project and the global tier, each with the `memory_id` that memory_update and memory_forget take.",
+    "name": "memory_search",
+    "parameters": {
+      "properties": {
+        "limit": {
+          "description": "At most this many entries (default 10).",
+          "maximum": 10,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "description": "A few topic words, English or Chinese; entries matching more of them, and rarer ones, come first.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ]
+    }
+  },
+  {
+    "description": "Correct one saved memory of this project or the global tier when it is wrong or out of date (a reviewer or the user pointed it out, or this task proved otherwise). Find it with memory_search first and pass its `memory_id` with the corrected `content` (one short sentence) and/or `block`. The user sees the change in the conversation and can undo it.",
+    "name": "memory_update",
+    "parameters": {
+      "properties": {
+        "block": {
+          "description": "user, project, preference, fact or general.",
+          "maxLength": 32,
+          "minLength": 1,
+          "type": "string"
+        },
+        "content": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "memory_id": {
+          "description": "The memory's `memory_id`, as memory_search returned it.",
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "description": "One short line on why, shown to the user with the change.",
+          "maxLength": 300,
+          "type": "string"
+        }
+      },
+      "required": [
+        "memory_id"
+      ]
+    }
+  },
+  {
+    "description": "Forget one saved memory of this project or the global tier that is wrong, no longer true, or that the user asked you to forget. Find it with memory_search first and pass its `memory_id`. It stops being used in every session; the user sees this in the conversation and can undo it. To fix wording, use memory_update instead.",
+    "name": "memory_forget",
+    "parameters": {
+      "properties": {
+        "memory_id": {
+          "description": "The memory's `memory_id`, as memory_search returned it.",
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "description": "One short line on why, shown to the user with the change.",
+          "maxLength": 300,
+          "type": "string"
+        }
+      },
+      "required": [
+        "memory_id"
+      ]
+    }
+  },
+  {
+    "description": "List or search versioned artifacts and their metadata.",
+    "name": "list_artifacts",
+    "parameters": {
+      "properties": {
+        "artifact_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "content_type": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "filename": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "project_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "root_frame_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "search": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Read exact metadata for one session artifact and its latest or specified immutable version.",
+    "name": "get_artifact_metadata",
+    "parameters": {
+      "properties": {
+        "artifact_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "version_id": {
+          "description": "Omit to inspect the current Artifact version.",
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id"
+      ]
+    }
+  },
+  {
+    "description": "List immutable versions for one session-owned artifact.",
+    "name": "list_artifact_versions",
+    "parameters": {
+      "properties": {
+        "artifact_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id"
+      ]
+    }
+  },
+  {
+    "description": "Register an existing workspace file as a versioned artifact.",
+    "name": "save_artifact",
+    "parameters": {
+      "properties": {
+        "content_type": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "filename": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "input_version_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 500,
+          "type": "array"
+        },
+        "path": {
+          "description": "Existing workspace file to register.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "priority": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    }
+  },
+  {
+    "description": "Restore a historical immutable artifact snapshot into the workspace as a new version, preserving all prior versions and lineage.",
+    "name": "restore_artifact_version",
+    "parameters": {
+      "properties": {
+        "artifact_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "version_id": {
+          "description": "Historical source version to copy and restore.",
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "version_id"
+      ]
+    }
+  },
+  {
+    "description": "List readable Store tables and their columns.",
+    "name": "query_schema",
+    "parameters": {
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "description": "Run a bounded read-only SQL SELECT or CTE over allowlisted Store tables.",
+    "name": "query",
+    "parameters": {
+      "properties": {
+        "df": {
+          "description": "Return columns plus row arrays instead of objects.",
+          "type": "boolean"
+        },
+        "limit": {
+          "description": "Maximum rows returned.",
+          "maximum": 10000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "params": {
+          "description": "Positional SQLite parameters.",
+          "items": {},
+          "maxItems": 1000,
+          "type": "array"
+        },
+        "sql": {
+          "description": "A read-only SELECT or CTE statement.",
+          "maxLength": 100000,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "sql"
+      ]
+    }
+  },
+  {
+    "description": "Browse, search, or inspect persisted agent/session frames.",
+    "name": "frames",
+    "parameters": {
+      "properties": {
+        "frame_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "limit": {
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "page": {
+          "maximum": 100000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "page_size": {
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "pattern": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "roots_only": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "processing",
+            "done",
+            "failed",
+            "awaiting_user_response"
+          ],
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Get provenance and direct inputs for one artifact version.",
+    "name": "lineage_get",
+    "parameters": {
+      "properties": {
+        "version_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "version_id"
+      ]
+    }
+  },
+  {
+    "description": "Traverse upstream or downstream artifact-version lineage.",
+    "name": "lineage_graph",
+    "parameters": {
+      "properties": {
+        "direction": {
+          "enum": [
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "max_depth": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_nodes": {
+          "maximum": 10000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "version_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "version_id"
+      ]
+    }
+  },
+  {
+    "description": "Read the current session's lightweight task list.",
+    "name": "read_todos",
+    "parameters": {
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "description": "Replace the session task list with explicit progress states.",
+    "name": "write_todos",
+    "parameters": {
+      "properties": {
+        "todos": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "content": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "priority": {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "pending",
+                  "in_progress",
+                  "completed",
+                  "cancelled"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "content",
+              "status"
+            ],
+            "type": "object"
+          },
+          "maxItems": 100,
+          "type": "array"
+        }
+      },
+      "required": [
+        "todos"
+      ]
+    }
+  },
+  {
+    "description": "Read the approved plan and its live step states.",
+    "name": "read_plan",
+    "parameters": {
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "description": "Read the current session's evidence-review configuration and bounded review verdict history.",
+    "name": "review_status",
+    "parameters": {
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "description": "Update one step of the approved plan with observed progress. When a step ends, give its one-line result (the key numbers or finding), shown under the step.",
+    "name": "update_plan_step",
+    "parameters": {
+      "properties": {
+        "note": {
+          "maxLength": 4000,
+          "type": "string"
+        },
+        "result": {
+          "description": "One line on what the step found or produced, e.g. 'Rejection sets match statsmodels; r = 0.0001/0.4999'.",
+          "maxLength": 300,
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "in_progress",
+            "completed",
+            "failed",
+            "skipped"
+          ],
+          "type": "string"
+        },
+        "step_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "step_id",
+        "status"
+      ]
+    }
+  },
+  {
+    "description": "Ask the user up to 4 questions before acting, each with 2-4 options (label, optional description, pros, cons; mark at most one recommended). The user can also answer in their own words or let you decide. Use it when a design choice would change the conclusion and the request does not settle it, and when you are blocked by a constraint (a missing library for a requested export, a blocked host or download) and several workable routes remain: offer the routes as options instead of ending your turn with a prose question. Otherwise decide and say so. In plan mode it is the one tool you may call.",
+    "name": "ask_user",
+    "parameters": {
+      "properties": {
+        "questions": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "header": {
+                "description": "A two-to-four-word label for the question.",
+                "maxLength": 40,
+                "type": "string"
+              },
+              "id": {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              "options": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cons": {
+                      "maxLength": 200,
+                      "type": "string"
+                    },
+                    "description": {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    "label": {
+                      "maxLength": 80,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "pros": {
+                      "maxLength": 200,
+                      "type": "string"
+                    },
+                    "recommended": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "label"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 4,
+                "minItems": 2,
+                "type": "array"
+              },
+              "question": {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "question",
+              "options"
+            ],
+            "type": "object"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "questions"
+      ]
+    }
+  },
+  {
+    "description": "Inspect the current session's branch, checkpoint, and recovery state.",
+    "name": "session_status",
+    "parameters": {
+      "properties": {
+        "checkpoint_limit": {
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Create an immutable checkpoint of the current scientific session.",
+    "name": "create_checkpoint",
+    "parameters": {
+      "properties": {
+        "expected_head": {
+          "description": "Optional compare-and-swap checkpoint head.",
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Fork the current session from exactly one checkpoint, Cell, or message cursor into an isolated view-only branch.",
+    "name": "fork_session",
+    "parameters": {
+      "properties": {
+        "from_cell_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "from_checkpoint_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "from_message_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Preview the exact workspace, Notebook, Artifact, and state changes for reverting to a checkpoint; this never applies the revert.",
+    "name": "revert_preview",
+    "parameters": {
+      "properties": {
+        "checkpoint_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "checkpoint_id"
+      ]
+    }
+  },
+  {
+    "description": "List unresolved human-approval requests for the current session.",
+    "name": "pending_permissions",
+    "parameters": {
+      "properties": {
+        "limit": {
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Delegate one self-contained task to a sub-agent or specialist. Brief it in four parts: context (what is known and done, exact file paths), task (the one thing to do, exact commands), output_format (the fields or files to return, with checks such as row counts) and constraints (what not to do); give it a short distinct title.",
+    "name": "delegate_task",
+    "parameters": {
+      "properties": {
+        "capabilities": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "constraints": {
+          "description": "What the child must not do (e.g. 'Do not make figures or reports.').",
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "context": {
+          "description": "Prior context: what is already known or done, inputs and exact file paths the child should use.",
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "context_summary": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Working-directory files (a script, data) the child must use unchanged; their sha256 is recorded before it starts and re-checked when it ends.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "max_steps": {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_turns": {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "name": {
+          "description": "Optional enabled specialist profile name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "output_format": {
+          "description": "What to hand back: fields, files, and the checks that prove it (e.g. row counts).",
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "output_schema": {
+          "additionalProperties": true,
+          "description": "Fields the result must carry, e.g. {\"type\": \"object\", \"required\": [\"n_rows\", \"path\"]} (properties may give each a type and a description). The child is told them, a result missing one is sent back to it once, and the result's output then holds them; a child that still omits one is failed.",
+          "type": "object"
+        },
+        "permissions": {
+          "additionalProperties": {
+            "enum": [
+              "allow",
+              "ask",
+              "deny"
+            ],
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "request": {
+          "description": "Self-contained task with inputs and desired output (free text; or use task with the structured fields).",
+          "maxLength": 100000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "require_artifacts": {
+          "description": "Artifact filenames (exact, or trailing-star globs) the child must produce; missing ones downgrade its task_status to at most partial.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "retries": {
+          "description": "Re-run a partial/blocked/failed child up to this many times (clamped to 0-2, default 0; wait=true only).",
+          "type": "integer"
+        },
+        "steps": {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "task": {
+          "description": "The one task to do now, with exact commands.",
+          "maxLength": 100000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": {
+          "description": "Short name of this sub-task shown to the user (2-6 words, e.g. 'Positive correlation run'); distinct per child.",
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        },
+        "unrestricted": {
+          "type": "boolean"
+        },
+        "wait": {
+          "description": "Wait for completion (default true).",
+          "type": "boolean"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "List direct sub-agent children and their current states.",
+    "name": "list_children",
+    "parameters": {
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "description": "Collect child results within one total waiting budget; timeout does not stop children.",
+    "name": "collect_children",
+    "parameters": {
+      "properties": {
+        "child_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "timeout": {
+          "maximum": 3600,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Cancel one running direct sub-agent child by exact ID.",
+    "name": "stop_child",
+    "parameters": {
+      "properties": {
+        "child_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "child_id"
+      ]
+    }
+  },
+  {
+    "description": "Send steering context to one running direct sub-agent child.",
+    "name": "send_child_message",
+    "parameters": {
+      "properties": {
+        "child_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 20000,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "child_id",
+        "message"
+      ]
+    }
+  },
+  {
+    "description": "Submit a long-running Python job (minutes or more) to an independent background worker. Not for ordinary code: to run Python now, reply with one fenced ```python cell and no tool calls; it runs in the persistent foreground kernel. A Web session writes a persistent receipt (code SHA-256, not the source) before the worker starts and reports persistent true. A CLI or sub-agent job reports persistent false and stays in memory. After a daemon restart an unfinished Web job reads as outcome_unknown and is not replayed.",
+    "name": "exec_background",
+    "parameters": {
+      "properties": {
+        "code": {
+          "maxLength": 200000,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "code"
+      ]
+    }
+  },
+  {
+    "description": "List background execution jobs and their current states. A Web session merges in-memory jobs with this session's persistent receipts. outcome_unknown means no live job holds an unfinished receipt: the daemon restarted, or this process no longer holds the job. It was not re-run.",
+    "name": "exec_list",
+    "parameters": {
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "description": "Read accumulated stdout and status for one background job. persistent true is the session receipt, including outcome_unknown when no live job holds it. persistent false is an in-process job (CLI or sub-agent).",
+    "name": "exec_peek",
+    "parameters": {
+      "properties": {
+        "exec_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "exec_id"
+      ]
+    }
+  },
+  {
+    "description": "Wait for one background job to finish instead of polling it with a sleep cell. No kernel is held while waiting. Returns when the job ends, when timeout_s passes (default 600, at most 3600), or early when the user sends a message or stops the turn; ended_by says which. The answer has the status, duration_s and the last lines of output (output_tail); exec_peek returns the full output.",
+    "name": "exec_wait",
+    "parameters": {
+      "properties": {
+        "exec_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "timeout_s": {
+          "maximum": 3600,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "exec_id"
+      ]
+    }
+  },
+  {
+    "description": "Interrupt one running background job by exact execution ID. A receipt with no live process returns interrupt_undelivered and does not claim the stop was delivered.",
+    "name": "exec_interrupt",
+    "parameters": {
+      "properties": {
+        "exec_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "exec_id"
+      ]
+    }
+  },
+  {
+    "description": "List enabled MCP connector servers.",
+    "name": "list_mcp_servers",
+    "parameters": {
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "description": "List tools exposed by one enabled MCP server.",
+    "name": "list_mcp_tools",
+    "parameters": {
+      "properties": {
+        "server": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "server"
+      ]
+    }
+  },
+  {
+    "description": "List resources exposed by one configured MCP server.",
+    "name": "list_mcp_resources",
+    "parameters": {
+      "properties": {
+        "cursor": {
+          "description": "Opaque nextCursor returned by the previous page.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "server": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "server"
+      ]
+    }
+  },
+  {
+    "description": "Read one URI-addressed resource from an enabled MCP server.",
+    "name": "read_mcp_resource",
+    "parameters": {
+      "properties": {
+        "server": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "uri": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "server",
+        "uri"
+      ]
+    }
+  },
+  {
+    "description": "List reusable prompts exposed by one configured MCP server.",
+    "name": "list_mcp_prompts",
+    "parameters": {
+      "properties": {
+        "cursor": {
+          "description": "Opaque nextCursor returned by the previous page.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "server": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "server"
+      ]
+    }
+  },
+  {
+    "description": "Render one named prompt from an enabled MCP server.",
+    "name": "get_mcp_prompt",
+    "parameters": {
+      "properties": {
+        "arguments": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "server": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "server",
+        "name"
+      ]
+    }
+  },
+  {
+    "description": "Invoke one named tool on an enabled MCP connector server.",
+    "name": "call_mcp_tool",
+    "parameters": {
+      "properties": {
+        "args": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "server": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tool": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "server",
+        "tool"
+      ]
+    }
+  },
+  {
+    "description": "Request human approval for outbound access to one domain.",
+    "name": "request_network_access",
+    "parameters": {
+      "properties": {
+        "domain": {
+          "description": "Domain only, for example example.org.",
+          "maxLength": 255,
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain"
+      ]
+    }
+  },
+  {
+    "description": "Import an existing local checkpoint or model asset into the session workspace and compute its SHA-256 before backend bring-up.",
+    "name": "stage_model_asset",
+    "parameters": {
+      "properties": {
+        "asset_name": {
+          "description": "Portable staged filename; defaults to source basename.",
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "expected_sha256": {
+          "description": "Optional independently known digest.",
+          "maxLength": 64,
+          "minLength": 64,
+          "type": "string"
+        },
+        "source_path": {
+          "description": "Existing local file path supplied by the user.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_path"
+      ]
+    }
+  },
+  {
+    "description": "Inspect local GPUs separately from configured SSH GPU hosts and model backend readiness.",
+    "name": "accelerator_status",
+    "parameters": {
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "description": "Inspect configured remote GPU hosts and verified capabilities.",
+    "name": "remote_gpu_status",
+    "parameters": {
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "description": "Register a remote service only after its structured probe succeeds.",
+    "name": "register_remote_capability",
+    "parameters": {
+      "properties": {
+        "alias": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "capability": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "invoke": {
+          "type": "string"
+        },
+        "markers": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "notes": {
+          "maxLength": 10000,
+          "type": "string"
+        },
+        "probe": {
+          "additionalProperties": false,
+          "properties": {
+            "binary": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "path_exists",
+                "executable_exists"
+              ],
+              "type": "string"
+            },
+            "path": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        "script": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "alias",
+        "capability",
+        "probe"
+      ]
+    }
+  },
+  {
+    "description": "Submit one bounded remote-compute job to an existing provider. Use the returned job_id with compute_result or compute_cancel.",
+    "name": "compute_submit",
+    "parameters": {
+      "properties": {
+        "command": {
+          "description": "Remote job script executed by the selected provider.",
+          "maxLength": 200000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "intent": {
+          "description": "Short human-readable purpose shown for approval.",
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "provider": {
+          "description": "Registered target such as ssh:lab or byoc:nvidia.",
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "timeout_seconds": {
+          "description": "Optional remote runtime limit (at most seven days).",
+          "maximum": 604800,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "provider",
+        "command",
+        "intent"
+      ]
+    }
+  },
+  {
+    "description": "Inspect remote-compute capacity and live-job counts for this session.",
+    "name": "compute_status",
+    "parameters": {
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "description": "Read one remote job's current or terminal result and harvest ready outputs.",
+    "name": "compute_result",
+    "parameters": {
+      "properties": {
+        "job_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "provider": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "job_id"
+      ]
+    }
+  },
+  {
+    "description": "Cancel one exact running remote-compute job.",
+    "name": "compute_cancel",
+    "parameters": {
+      "properties": {
+        "job_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "provider": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "job_id"
+      ]
+    }
+  },
+  {
+    "description": "Release a remote-compute provider handle and close its listed job handles.",
+    "name": "compute_close",
+    "parameters": {
+      "properties": {
+        "job_ids": {
+          "description": "Exact job handles owned by this provider handle.",
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "provider": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "job_ids"
+      ]
+    }
+  },
+  {
+    "description": "Define and smoke-test a sandboxed tool for this session.",
+    "name": "define_dynamic_tool",
+    "parameters": {
+      "properties": {
+        "description": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "implementation": {
+          "description": "Python defining exactly execute(args).",
+          "maxLength": 100000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "input_schema": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "output_schema": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "smoke_args": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "ttl_s": {
+          "maximum": 86400,
+          "minimum": 0.001,
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "input_schema",
+        "output_schema",
+        "implementation"
+      ]
+    }
+  },
+  {
+    "description": "List active session dynamic-tool manifests without source code.",
+    "name": "list_dynamic_tools",
+    "parameters": {
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "description": "Promote a session dynamic tool after explicit human approval.",
+    "name": "promote_dynamic_tool",
+    "parameters": {
+      "properties": {
+        "name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "project",
+            "global"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "scope"
+      ]
+    }
+  },
+  {
+    "description": "List project/global Dynamic Tool versions, active pointers, and audit events.",
+    "name": "list_dynamic_tool_versions",
+    "parameters": {
+      "properties": {
+        "name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "project",
+            "global"
+          ],
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "description": "Activate one immutable project/global Dynamic Tool version.",
+    "name": "activate_dynamic_tool_version",
+    "parameters": {
+      "properties": {
+        "manifest_id": {
+          "maxLength": 68,
+          "minLength": 68,
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "project",
+            "global"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "scope",
+        "manifest_id"
+      ]
+    }
+  },
+  {
+    "description": "Roll back to the previously active project/global Dynamic Tool version.",
+    "name": "rollback_dynamic_tool_version",
+    "parameters": {
+      "properties": {
+        "name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "project",
+            "global"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "scope"
+      ]
+    }
+  }
+]

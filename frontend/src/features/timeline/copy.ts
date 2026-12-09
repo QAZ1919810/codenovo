@@ -1,0 +1,428 @@
+/**
+ * C2 copy for the Timeline's remote-task panel.
+ *
+ * Local rather than in `i18n/en.ts` / `i18n/zh.ts`: those dictionaries are
+ * generated from the frozen legacy `app.js` and `extract-i18n --check` fails
+ * on any hand edit. Feature-local tables are the established home for copy
+ * the frozen shell never carried (`computeT`, `ot`, `judgmentT`).
+ */
+import { copyLookup, overrideLookup, type CopyTable } from "../../i18n/copy";
+import { toolDescription } from "../customize/permissions";
+import { publicText } from "../scrub/scrub";
+
+const COPY: CopyTable = {
+  en: {
+    "compute.recordsLoading": "Reading the task record…",
+    "compute.recordsUnknown": "Task records unknown",
+    "compute.recordsUnavailable": "Task records are temporarily unavailable",
+    "compute.recordsStale": "Last successful read at {0}",
+    "compute.recordsRetry": "Retry",
+    "compute.recordsTotalLive": "{0} in flight in this session",
+    "compute.recordsPageLive": "{0} in flight on this page",
+    "compute.recordsUpdated": "record updated {0}",
+    "compute.recordsNone": "No remote compute tasks in this session.",
+    "compute.recordsFilterAll": "All",
+    "compute.recordsFilterLive": "In flight",
+    "compute.recordsLoadMore": "Load more",
+    "compute.recordsLoadingMore": "Loading more…",
+    "compute.recordsLoadMoreFailed": "Could not load more records",
+  },
+  zh: {
+    "compute.recordsLoading": "正在读取任务记录…",
+    "compute.recordsUnknown": "任务记录未知",
+    "compute.recordsUnavailable": "任务记录暂不可用",
+    "compute.recordsStale": "上次成功读取于 {0}",
+    "compute.recordsRetry": "重试",
+    "compute.recordsTotalLive": "本会话进行中 {0}",
+    "compute.recordsPageLive": "本页进行中 {0}",
+    "compute.recordsUpdated": "记录更新于 {0}",
+    "compute.recordsNone": "本会话没有远程任务。",
+    "compute.recordsFilterAll": "全部",
+    "compute.recordsFilterLive": "进行中",
+    "compute.recordsLoadMore": "加载更多",
+    "compute.recordsLoadingMore": "正在加载更多…",
+    "compute.recordsLoadMoreFailed": "加载更多记录失败",
+  },
+};
+
+export const computeRecordsT = copyLookup(COPY);
+
+/** The queued follow-up strip above the composer (`queue.ts`). */
+const QUEUE_COPY: CopyTable = {
+  en: {
+    "queueRow.headNote": "they run in order when the current turn ends or is stopped",
+    "queueRow.edit": "Edit",
+    "queueRow.editTitle": "Take this message out of the queue and back into the composer to edit it",
+    "queueRow.editUnavailable":
+      "Only the start of this message is in this tab, so it cannot be edited here; drop it and type it again",
+    "queueRow.editBusy": "The composer already holds a draft: send or clear it first, then edit the queued message",
+    "queueRow.editing": "Taken out of the queue: edit it and send it again (it rejoins at the end of the queue)",
+    "queueRow.started": "Now running your queued message: “{0}”",
+    "queueRow.held": "The last turn failed. Run the {0} queued messages?",
+    "queueRow.heldOne": "The last turn failed. Run the queued message?",
+    "queueRow.resume": "Run them",
+    "queueRow.resumeOne": "Run it",
+    "queueRow.resumeTitle": "The messages queued behind the failed turn wait until you say so; they run in order",
+    "queueRow.resumeFailed": "Could not run the queued messages: {0}",
+    "queueRow.heldBadge": "On hold · the last turn failed",
+    "queueRow.sendNow": "Stop and send now",
+    "queueRow.sendNowTitle": "Stop the running turn; the first queued message starts right away",
+    "queueRow.stopping": "Stopping the current turn… then the {0} queued messages run, in order",
+    "queueRow.stoppingOne": "Stopping the current turn… then the queued message runs",
+    // G-48: hand a queued message to the running turn without stopping it.
+    "queueRow.steer": "Insert at next step",
+    "queueRow.steerTitle":
+      "Give this message to the running turn at its next step, without stopping it. It never answers a pending question or approval",
+    "queueRow.steerUnsupported":
+      "A message with files, pinned comments, plan mode or a task mode runs as its own turn",
+    "queueRow.steerBadge": "Joins at the next step",
+    "queueRow.steerAsked": "It joins the running turn at its next step; if the turn ends first, it runs next",
+    "queueRow.steerFailed": "Could not insert the message: {0}",
+    "queueRow.steered": "Your message joined the running turn",
+    "queueRow.steeredBadge": "Sent during the turn",
+  },
+  zh: {
+    "queueRow.headNote": "当前任务结束或被停止后依次运行",
+    "queueRow.edit": "编辑",
+    "queueRow.editTitle": "把这条消息撤出队列，放回输入框修改",
+    "queueRow.editUnavailable": "本标签页只有这条消息的开头，无法在这里编辑；可以撤回后重新输入",
+    "queueRow.editBusy": "输入框里还有未发送的内容：先发送或清空它，再编辑排队的消息",
+    "queueRow.editing": "已撤出队列：修改后重新发送即可（会重新排到队尾）",
+    "queueRow.started": "开始处理你排队的消息：“{0}”",
+    "queueRow.held": "上一轮失败，是否继续执行排队的 {0} 条消息？",
+    "queueRow.heldOne": "上一轮失败，是否继续执行排队的 1 条消息？",
+    "queueRow.resume": "继续执行",
+    "queueRow.resumeOne": "继续执行",
+    "queueRow.resumeTitle": "排在失败回合之后的消息会等你确认后再按顺序运行",
+    "queueRow.resumeFailed": "无法继续执行排队的消息：{0}",
+    "queueRow.heldBadge": "已暂停 · 上一轮失败",
+    "queueRow.sendNow": "停止并立即发送",
+    "queueRow.sendNowTitle": "停止当前回合，排队的第一条消息随即开始",
+    "queueRow.stopping": "正在停止当前任务… 排队的 {0} 条消息会接着依次运行",
+    "queueRow.stoppingOne": "正在停止当前任务… 排队的消息会接着运行",
+    "queueRow.steer": "在下一步插入",
+    "queueRow.steerTitle": "不停止当前回合，在它的下一步把这条消息交给智能体。它不会回答任何待处理的提问或审批",
+    "queueRow.steerUnsupported": "带文件、标注、计划模式或任务模式的消息会作为单独一轮运行",
+    "queueRow.steerBadge": "将在下一步加入",
+    "queueRow.steerAsked": "这条消息会在当前回合的下一步加入；如果回合先结束，它会接着运行",
+    "queueRow.steerFailed": "无法插入这条消息：{0}",
+    "queueRow.steered": "你的消息已加入正在运行的回合",
+    "queueRow.steeredBadge": "回合进行中发送",
+  },
+};
+
+const queueLookup = copyLookup(QUEUE_COPY);
+
+/**
+ * The queue strip's words. "Stopping… 1 queued message(s) will run next" read
+ * as a machine's (SYNC-7): the stopping line names one message as one.
+ */
+export function queueT(key: string, ...args: unknown[]): string {
+  if (Number(args[0]) === 1 && ["queueRow.stopping", "queueRow.held"].includes(key)) {
+    return queueLookup(key + "One");
+  }
+  return queueLookup(key, ...args);
+}
+
+/**
+ * NAV-6: the side panels in a scientist's words. The sandbox row showed the
+ * raw self-test JSON and "durable-policy"; the context panel's token layers
+ * were on view by default. Plain status first, raw values under "details".
+ */
+const WORKBENCH: CopyTable = {
+  zh: {
+    "wb.security.title": "沙盒与权限",
+    "wb.security.sandbox": "沙盒",
+    "wb.security.notStarted": "运行第一个单元后才能确认",
+    "wb.security.on": "已启用",
+    "wb.security.off": "未启用：代码在没有系统沙盒的情况下运行",
+    "wb.security.selfTest": "自检",
+    "wb.security.passed": "通过",
+    "wb.security.notPassed": "未通过",
+    "wb.security.network": "内核联网",
+    "wb.security.net.blocked": "已阻止：单元里的代码不能直接上网",
+    "wb.security.net.allowed": "已放开：单元里的代码可以直接上网",
+    // G-76: raw network blocked, allowlisted HTTP(S) through the egress proxy.
+    "wb.security.net.proxy": "仅限允许的主机：单元里的代码经出网代理访问白名单主机（80/443 端口），其余一律阻止",
+    "wb.security.net.unproven": "没有确认被阻止",
+    "wb.security.net.unknown": "运行第一个单元后才能确认",
+    "wb.security.approvals": "待批准",
+    "wb.security.pending": "{0} 项等待你批准",
+    "wb.security.none": "没有等待批准的操作",
+    "wb.security.kernel": "内核",
+    "wb.security.kernelEnded": "{0} 内核已结束：{1}",
+    "wb.details": "技术细节",
+    "wb.technical.hint": "运行状态 · 内核恢复 · 分支与检查点 · 子智能体 · 远程计算 · 诊断 · 沙盒",
+    "wb.diagnostics": "诊断：模型上下文",
+    "wb.diagnosticsHint": "这一轮发给模型的内容由哪些部分组成、各占多少 token。排查问题时才需要看。",
+    // SYNC-21: the context layers and statuses were the server's English words.
+    "wb.layer.system_prompt": "系统提示词",
+    "wb.layer.text": "对话文本",
+    "wb.layer.images": "图片",
+    "wb.layer.tool_schemas": "工具定义",
+    "wb.layer.tool_calls": "工具调用",
+    "wb.layer.tool_results": "工具结果",
+    "wb.layer.artifact_refs": "产物引用",
+    "wb.layer.wire_state": "协议状态",
+    "wb.status.active": "有内容",
+    "wb.status.empty": "空",
+    "wb.recovery.active": "可用",
+    "wb.recovery.none": "无",
+    "wb.recovery.not_started": "未开始",
+    "wb.recovery.partial": "部分恢复",
+    "wb.recovery.failed": "失败",
+    "wb.recovery.restored": "已恢复",
+    "wb.recovery.recovering": "恢复中",
+  },
+  en: {
+    "wb.security.title": "Sandbox and permissions",
+    "wb.security.sandbox": "Sandbox",
+    "wb.security.notStarted": "Confirmed once the first cell runs",
+    "wb.security.on": "On",
+    "wb.security.off": "Off: code runs without the system sandbox",
+    "wb.security.selfTest": "Self-test",
+    "wb.security.passed": "passed",
+    "wb.security.notPassed": "not passed",
+    "wb.security.network": "Kernel networking",
+    "wb.security.net.blocked": "Blocked: code in cells cannot go online directly",
+    "wb.security.net.allowed": "Open: code in cells can go online directly",
+    // G-76: raw network blocked, allowlisted HTTP(S) through the egress proxy.
+    "wb.security.net.proxy":
+      "Allowed hosts only: code in cells reaches allowlisted hosts (ports 80/443) through the egress proxy; everything else is blocked",
+    "wb.security.net.unproven": "Not confirmed as blocked",
+    "wb.security.net.unknown": "Confirmed once the first cell runs",
+    "wb.security.approvals": "Approvals",
+    "wb.security.pending": "{0} waiting for you",
+    "wb.security.none": "Nothing waiting for approval",
+    "wb.security.kernel": "Kernel",
+    "wb.security.kernelEnded": "{0} kernel ended: {1}",
+    "wb.details": "Technical details",
+    "wb.technical.hint": "runtime · kernel recovery · branches and checkpoints · sub-agents · remote compute · diagnostics · sandbox",
+    "wb.diagnostics": "Diagnostics: model context",
+    "wb.diagnosticsHint": "What this turn sent to the model, part by part, with token counts. Only needed when troubleshooting.",
+    "wb.layer.system_prompt": "System prompt",
+    "wb.layer.text": "Text",
+    "wb.layer.images": "Images",
+    "wb.layer.tool_schemas": "Tool schemas",
+    "wb.layer.tool_calls": "Tool calls",
+    "wb.layer.tool_results": "Tool results",
+    "wb.layer.artifact_refs": "Artifact references",
+    "wb.layer.wire_state": "Wire state",
+  },
+};
+
+export const workbenchT = copyLookup(WORKBENCH);
+
+/** A server enum in the UI language when the table has it, else as sent. */
+export function workbenchWord(prefix: string, value: string): string {
+  const key = prefix + value;
+  const word = workbenchT(key);
+  return word === key ? value : word;
+}
+
+/**
+ * I18N-1: the Timeline's words where the generated zh dictionary is English
+ * ("Action Timeline", "Python Cell", "Owner", "Branch · Checkpoint", "Kernel
+ * Recovery") or mixes in English ("创建 checkpoint"), and the few that are
+ * developer jargon in both languages ("Safe projection of the durable Action
+ * Ledger…"). For these keys the table wins; every other key is the
+ * dictionary's, so `timelineT` can stand in for `t` across the island.
+ */
+const TIMELINE_OVERRIDES: CopyTable = {
+  zh: {
+    "timeline.title": "行动时间线",
+    "timeline.subtitle": "智能体在这个会话里做的每一步：运行的代码、调用的工具、等待的批准。点一行查看详情。",
+    "timeline.empty": "还没有可显示的行动。Notebook 只保留科研单元，完整的执行过程会显示在这里。",
+    "timeline.noBranch": "还没有分支与检查点信息。",
+    "timeline.noContext": "还没有上下文信息。",
+    "timeline.noSecurity": "还没有沙盒与权限信息。",
+    "timeline.owner": "执行者",
+    "timeline.generation": "内核代次",
+    "timeline.replay": "重放",
+    "timeline.tokens": "Token 用量",
+    "timeline.turnBoundary": "回合",
+    "timeline.turn.collapse": "收起回合 {0}，{1} 条当前可见记录，总耗时 {2}",
+    "timeline.turn.expand": "展开回合 {0}，{1} 条当前可见记录，总耗时 {2}",
+    "timeline.turn.summary": "回合 · 当前可见 {0} 条记录",
+    "timeline.search.scope": "只搜索已加载的 {0} 条记录，更早的记录不在结果中。搜索时会暂时展开折叠的回合，清空后恢复。",
+    "timeline.kind.native_tool": "工具调用",
+    "timeline.kind.python": "Python 单元",
+    "timeline.kind.r": "R 单元",
+    "timeline.kind.dynamic_tool": "动态工具",
+    "timeline.kind.delegate": "子智能体",
+    "timeline.kind.background": "后台 / 远程任务",
+    "timeline.kind.permission": "等待批准",
+    // VIEW-1b: a request decided across a restart is a record, not a pause.
+    "timeline.kind.permission_record": "审批记录",
+    "timeline.kind.recovery": "恢复事件",
+    "timeline.kind.finalize": "最终回复",
+    "timeline.kind.action": "行动",
+    "timeline.panel.branches": "分支与检查点",
+    // I18N-4: the generated dictionary says 子代理 for these.
+    "timeline.panel.delegation": "子智能体树",
+    "timeline.noDelegation": "本会话尚未创建子智能体。",
+    "delegation.stop": "停止这个子智能体及其下级",
+    "delegation.steerPrompt": "要在下一个回合边界告诉这个子智能体什么？",
+    "delegation.steerQueued": "已排队，将在该子智能体的下一个回合边界送达。",
+    "branch.actionFailed": "分支操作失败：{0}",
+    "branch.checkpoint": "创建检查点",
+    "branch.diff": "消息 {0} · Notebook {1} · 文件写入 {2} / 删除 {3} · 产物 +{4}/-{5}",
+    "branch.fork": "分叉",
+    "branch.forkDefault": "分叉 {0}",
+    "branch.forked": "已从检查点 {0} 创建分支",
+    "branch.head": "当前位置 {0}",
+    "branch.internalCheckpoints": "内部检查点（{0}）",
+    "branch.previewTitle": "回退预览",
+    "context.artifacts": "{0} 个产物引用",
+    "context.compaction": "压缩",
+    "context.handoff": "交接",
+    "context.savings": "{0} → {1} 个 token",
+    "context.tokens": "{0} 个 token",
+    "recovery.title": "内核恢复",
+    "recovery.checkpoint": "检查点 {0}",
+    "recovery.action.restore": "恢复到检查点",
+    "recovery.action.unavailable": "当前服务没有提供这个恢复操作。",
+    "recovery.action.currentOnly": "只能恢复本会话当前的分支。",
+    "recovery.action.failed": "恢复操作失败：{0}",
+    "recovery.action.done": "恢复已完成，状态和记录已刷新。",
+    "runtime.branch": "分支",
+    "runtime.revision": "状态版本",
+    "runtime.owner": "执行者",
+    "runtime.queue": "排队",
+    // R1-UIA-16: a branch or recovery action's failure by the route's error code.
+    "actionError.not_found": "找不到这个会话、分支或检查点，可能已在别处删除；刷新时间线后再看。",
+    "actionError.branch_not_found": "这个分支已经不存在。",
+    "actionError.session_busy": "这个会话里有一轮或一个单元正在运行；等它结束后再试。",
+    "actionError.not_a_session_root": "这是子智能体的记录，不是会话本身；请在会话里操作。",
+    "actionError.internal": "应用内部出错，这次操作可能没有完成；刷新时间线查看当前状态。",
+    // R1-UIA-22: a sub-agent's page offers none of the session's branch or recovery controls.
+    "timeline.childFrame": "检查点、分支和内核恢复属于父会话，子智能体的页面上没有这些操作；请在父会话的行动时间线里使用。",
+  },
+  en: {
+    "timeline.childFrame":
+      "Checkpoints, branches and kernel recovery belong to the parent session; a sub-agent's page has none of them. Use them from the parent session's Action Timeline.",
+    "actionError.not_found": "The session, branch or checkpoint was not found; it may have been deleted elsewhere. Refresh the Timeline.",
+    "actionError.branch_not_found": "This branch no longer exists.",
+    "actionError.session_busy": "A turn or Cell is running in this session; try again when it has finished.",
+    "actionError.not_a_session_root": "This is a sub-agent's record, not the session; do this from the session.",
+    "actionError.internal": "The app hit an internal error and this may not have finished; refresh the Timeline to see where things stand.",
+    "timeline.subtitle": "Every step the agent took in this session: code it ran, tools it called, approvals it waited for. Click a row for details.",
+    "timeline.noBranch": "No branch or checkpoint information yet.",
+    "timeline.noContext": "No context information yet.",
+    "timeline.noSecurity": "No sandbox or permission information yet.",
+    "timeline.kind.permission_record": "Approval record",
+  },
+};
+
+export const timelineT = overrideLookup(TIMELINE_OVERRIDES);
+
+/**
+ * R1-UIA-16: why a branch or recovery action failed, by the route's error
+ * code, in the UI language; a code with no wording of its own (a recovery's
+ * 409 carries its specific reason) keeps the server's sentence, which the
+ * banner puts after its localized lead-in.
+ */
+export function actionErrorText(error: unknown): string {
+  const failure = (error || {}) as { code?: unknown; status?: unknown; message?: unknown };
+  const code = String(failure.code || "");
+  const status = Number(failure.status) || 0;
+  const key = ["branch_not_found", "session_busy", "not_a_session_root"].includes(code)
+    ? code
+    : code === "not_found" || status === 404
+      ? "not_found"
+      : status >= 500
+        ? "internal"
+        : "";
+  return key ? timelineT("actionError." + key) : publicText(failure.message, 240);
+}
+
+/**
+ * VIEW-1: a row's status in the UI language. The badge printed the server's
+ * word ("failed", "pending"), and an install the user declined read "failed".
+ */
+const TIMELINE_STATUS: CopyTable = {
+  zh: {
+    "timeline.status.running": "运行中",
+    "timeline.status.pending": "等待中",
+    "timeline.status.completed": "已完成",
+    "timeline.status.failed": "失败",
+    "timeline.status.cancelled": "已取消",
+    "timeline.status.interrupted": "已中断",
+    "timeline.status.recorded": "已记录",
+    "timeline.status.denied": "已拒绝",
+    "timeline.status.timed_out": "已超时",
+  },
+  en: {
+    "timeline.status.running": "Running",
+    "timeline.status.pending": "Pending",
+    "timeline.status.completed": "Completed",
+    "timeline.status.failed": "Failed",
+    "timeline.status.cancelled": "Cancelled",
+    "timeline.status.interrupted": "Interrupted",
+    "timeline.status.recorded": "Recorded",
+    "timeline.status.denied": "Declined",
+    "timeline.status.timed_out": "Timed out",
+  },
+};
+
+const timelineStatusLookup = copyLookup(TIMELINE_STATUS);
+
+/**
+ * SET-5: the session menu's "Context usage" beyond the totals -- the model's
+ * window, how full the latest request left it, and when compaction kicks in.
+ */
+const CONTEXT_USAGE: CopyTable = {
+  zh: {
+    "contextUsage.window": "模型上下文窗口：{0} token",
+    "contextUsage.latest": "最近一次请求发给模型 {0} token，占窗口的 {1}%",
+    "contextUsage.estimate": "当前上下文约 {0} token，占窗口的 {1}%",
+    "contextUsage.threshold": "上下文超过 {0} token（窗口的 {1}%）时，较早的对话会自动压缩",
+    "contextUsage.compacted": "；本会话已压缩 {0} 次",
+    "contextUsage.compactedOnce": "；本会话已压缩 1 次",
+  },
+  en: {
+    "contextUsage.window": "Model context window: {0} tokens",
+    "contextUsage.latest": "Latest request sent to the model: {0} tokens, {1}% of the window",
+    "contextUsage.estimate": "Current context: about {0} tokens, {1}% of the window",
+    "contextUsage.threshold": "Past {0} tokens ({1}% of the window), older turns are compacted automatically",
+    "contextUsage.compacted": "; compacted {0} times in this session",
+    "contextUsage.compactedOnce": "; compacted once in this session",
+  },
+};
+
+export const contextUsageT = copyLookup(CONTEXT_USAGE);
+
+/** A server status word in the UI language when the table has it, else as sent. */
+export function timelineStatusText(status: string): string {
+  const key = "timeline.status." + status;
+  const word = timelineStatusLookup(key);
+  return word === key ? status : word;
+}
+
+/**
+ * VIEW-1b: a decision a person made on an approval after a daemon restart.
+ * The row read "Approval denied after restart: env_setup" in every UI
+ * language; it now says so in the UI language, with the tool's own name.
+ */
+const RESTART_DECISION: CopyTable = {
+  zh: {
+    "timeline.restart.approved": "重启后已批准：{0}",
+    "timeline.restart.denied": "重启后已拒绝：{0}",
+    "timeline.restart.resolved": "重启后已处理批准请求",
+  },
+  en: {
+    "timeline.restart.approved": "Approved after a restart: {0}",
+    "timeline.restart.denied": "Declined after a restart: {0}",
+    "timeline.restart.resolved": "Approval request settled after a restart",
+  },
+};
+
+const restartDecisionLookup = copyLookup(RESTART_DECISION);
+
+/** The row's title for a restart decision: what was decided, on which tool. */
+export function restartDecisionTitle(decision: string, tool: string): string {
+  const name = tool ? toolDescription(tool) || tool : "";
+  if (!name || (decision !== "approved" && decision !== "denied"))
+    return restartDecisionLookup("timeline.restart.resolved");
+  return restartDecisionLookup("timeline.restart." + decision, name);
+}

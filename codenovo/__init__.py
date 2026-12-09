@@ -1,0 +1,25 @@
+"""codenovo — a Code-as-Action independent agent system.
+
+A pure-Python agent whose action space is Turing-complete code running in a
+persistent kernel. Linux daemon form-factor.
+"""
+
+__version__ = "1.0.3"
+
+# OpenMHS is optional. Find its checkout (the third_party/OpenMHS submodule or
+# `codenovo lab setup`) so no PYTHONPATH is needed, then report a broken
+# installed host instead of silently disabling it. An explicit ``off`` must
+# also prevent an already-importable adapter from installing its native tools.
+from codenovo.mhs_lab.openmhs import bootstrap as _bootstrap_openmhs
+from codenovo.mhs_lab.openmhs import disabled as _openmhs_disabled
+
+_bootstrap_openmhs()
+
+if not _openmhs_disabled():
+    try:
+        import codenovo_mhs
+    except ModuleNotFoundError as exc:
+        if exc.name != "codenovo_mhs":
+            raise
+    else:
+        codenovo_mhs.install()

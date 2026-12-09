@@ -1,0 +1,407 @@
+/* F-13 component styles. Global tokens stay with F-21 / style.css. */
+
+#conn-banner {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: 8px 16px;
+  background: var(--danger-bg, #fad6d6);
+  color: var(--danger, #8e2626);
+  text-align: center;
+  font-size: 13px;
+}
+
+#conn-banner.visible {
+  display: block;
+}
+
+.ctx-menu:focus,
+.ctx-menu:focus-within {
+  outline: none;
+}
+
+/* A deep link's first paint (Shell.tsx): neither view is shown until routing
+   picks one. After both in DOM order, so a plain sibling rule retires it the
+   moment either view loses `.hidden` -- no code path has to remember to. */
+#route-loading {
+  display: flex;
+  justify-content: center;
+  padding-top: 28vh;
+  color: var(--text-400);
+}
+
+#route-loading[hidden],
+#dashboard:not(.hidden) ~ #route-loading,
+#workspace:not(.hidden) ~ #route-loading {
+  display: none;
+}
+
+.route-loading-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The dashboard hero: a serif question, one line of pitch, the primary
+   action, and the attention stream as a dark panel in the second column. */
+.dash-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+  align-items: center;
+  gap: 48px;
+  padding: 32px 0 40px;
+}
+
+.dash-hero:not(:has(> #dash-attention:not(.hidden))) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dash-hero-copy {
+  min-width: 0;
+}
+
+.dash-hero-title {
+  margin: 0;
+  font: 400 64px/1.05 var(--serif);
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+  color: var(--text-000);
+}
+
+.dash-hero-sub {
+  max-width: 34em;
+  margin: 20px 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text-200);
+}
+
+.dash-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.dash-hero-actions .solid-btn,
+.dash-hero-actions .outline-btn {
+  height: 40px;
+  padding: 0 20px;
+}
+
+/* G-36: once there are sessions the welcome copy folds away (features/
+   sessions/hero.ts) and the first screen is the action row, what needs
+   attention, the projects and the recent sessions. The headline stays in the
+   accessibility tree as the page's heading. */
+.dash-hero.compact {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0 20px;
+}
+
+.dash-hero.compact .dash-hero-title,
+.dash-hero.compact .dash-hero-sub {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.dash-hero.compact .dash-hero-actions {
+  margin-top: 0;
+}
+
+/* G-35: the header's global counts beside "N running": sessions waiting on
+   the person and the memory the running kernels hold. The brand row wraps
+   rather than pushing the page wider on a phone. */
+.dash-brand {
+  flex-wrap: wrap;
+  row-gap: 6px;
+  min-width: 0;
+}
+
+.dash-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-200);
+  white-space: nowrap;
+}
+
+.dash-count.waiting::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.dash-count.compute {
+  color: var(--text-400);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A running card's title is often the whole first prompt: one line, the rest
+   in its tooltip. */
+.dash-running .run-card .run-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* H-87: what the session is doing now, under its title. One line; the whole
+   step stays readable on hover. */
+.dash-running .run-card .run-step {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-200);
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-folder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#proj-modal .modal-box {
+  max-height: 90vh;
+}
+
+#proj-modal .form {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* A column flexbox shrinks its children to fit the box's max-height: an
+   error line squeezed both textareas to a sliver. Every field keeps its own
+   height and the form scrolls instead. */
+#proj-modal .form > * {
+  flex-shrink: 0;
+}
+
+#proj-modal .modal-head {
+  flex-shrink: 0;
+}
+
+.project-folder-input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.project-folder-note {
+  margin: 8px 0;
+  color: var(--text-400);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.project-folder-path {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+  font: 12px/1.5 var(--mono);
+}
+
+.project-source-path {
+  padding: 0 16px 10px;
+  color: var(--text-400);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-folder-picker {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* Inside `.form`, whose label and input rules would make this a field. */
+.project-folder-picker .project-folder-hidden-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: var(--text-400);
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.project-folder-picker .project-folder-hidden-toggle input {
+  height: auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--clay);
+}
+
+.project-folder-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+
+.project-folder-entry {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-000);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.project-folder-entry:hover,
+.project-folder-entry:focus-visible {
+  background: var(--bg-200);
+}
+
+.project-folder-meta {
+  float: right;
+  margin-left: 12px;
+  color: var(--text-400);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.project-folder-error {
+  color: var(--danger);
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.project-file-preview {
+  max-height: 50vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.5 var(--mono);
+}
+
+.project-history-view {
+  padding: 20px 24px;
+}
+
+.project-history-content {
+  margin-top: 18px;
+}
+
+.project-history-title {
+  margin: 16px 0 12px;
+  font-size: 18px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.project-history-label {
+  display: block;
+  margin: 8px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.project-history-state.saved {
+  color: var(--text-000);
+}
+
+.project-history-state.error,
+.project-history-state.unavailable {
+  color: var(--danger);
+}
+
+.project-history-session,
+.project-history-message,
+.project-history-file {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.project-history-text {
+  margin: 10px 0;
+  max-height: 400px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.6 var(--mono);
+}
+
+.project-history-revision {
+  max-width: 100%;
+  margin-left: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-000);
+  color: var(--text-000);
+  font: inherit;
+  line-height: 1.5;
+}
+
+.project-history-checksum {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+  font: 11px/1.5 var(--mono);
+  color: var(--text-400);
+}
+
+.project-history-continue,
+.project-history-omissions {
+  margin: 12px 0;
+}
+
+.project-history-omissions {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.project-history-file a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.project-history-content .seg-btn[aria-pressed="true"] {
+  background: var(--bg-200);
+  color: var(--text-000);
+}
+
+@media (max-width: 900px) {
+  .dash-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 12px 0 20px;
+  }
+
+  .dash-hero-title {
+    font-size: 40px;
+  }
+
+  .dash-hero-sub {
+    font-size: 16px;
+  }
+}
+
+/* UP-5: the shared modal body has no padding; the project files view adds its own. */
+.project-files-pane {
+  padding: 16px 20px 20px;
+}

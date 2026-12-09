@@ -1,0 +1,42 @@
+{
+  "name": "@codenovo-community/codenovo-skills",
+  "version": "0.3.0",
+  "description": "Install the Codenovo Skill library (614 scientific recipes) into Claude Code, Codenovo, or any directory.",
+  "keywords": [
+    "codenovo",
+    "skills",
+    "claude-code",
+    "bioinformatics",
+    "scientific-computing",
+    "agent"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/Codenovo-Community/Codenovo#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Codenovo-Community/Codenovo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Codenovo-Community/Codenovo/issues"
+  },
+  "bin": {
+    "codenovo-skills": "tools/skills-installer/cli.mjs"
+  },
+  "files": [
+    "tools/skills-installer/",
+    "skills/",
+    "!skills/**/__pycache__",
+    "!skills/**/*.py[cod]",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node tools/skills-installer/selftest.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}
